@@ -49,6 +49,7 @@ function man(o){const{t,fly,sq,armL,armR,bl,br,blink,mouth,look}=o;
  c.beginPath();c.moveTo(0,-325);c.lineTo(2,38);paint(null,INK,4);
  for(let y=-260;y<20;y+=68){ell(-13,y,6,6);paint('#c98a4b',INK,3)}
  poly([[32,-245],[92,-245],[92,-180],[62,-166],[32,-180]]);paint(SH,INK,4);
+ c.fillStyle='#c0392b';c.font='900 20px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(NAME,62,-210,54);
  poly([[-58,-350],[0,-318],[-36,-276],[-74,-322]]);paint(SH,INK,5);poly([[58,-350],[0,-318],[36,-276],[74,-322]]);paint(SH,INK,5);
  // head
  c.save();c.translate(0,-360);c.rotate(o.head);
@@ -81,6 +82,7 @@ function cloud(x,y,s,f,sh){c.save();c.translate(x,y);c.scale(s,s);const p=()=>{c
  p();c.fillStyle=sh;c.fill();c.save();p();c.clip();c.translate(-8,-20);p();c.fillStyle=f;c.fill();c.restore();c.restore()}
 function star(x,y,r,a){c.globalAlpha=a;c.fillStyle='#fff4c9';c.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,k=i%2?r*.22:r;c.lineTo(x+Math.cos(q)*k,y+Math.sin(q)*k)}c.fill();c.globalAlpha=1}
 
+const NAME='JONE',FONT='"Baloo 2","Fredoka","Lilita One","DejaVu Sans",sans-serif';
 const T0=3.1; // takeoff
 const alt=t=>t<T0?0:t<5.3?4300*Math.pow((t-T0)/2.2,1.7):4300+900*(1-Math.exp(-(t-5.3)*2.6))+ (t-5.3)*240;
 window.draw=t=>{boil=Math.floor(t*8);sd=0;c.setTransform(1,0,0,1,0,0);
@@ -117,6 +119,12 @@ window.draw=t=>{boil=Math.floor(t*8);sd=0;c.setTransform(1,0,0,1,0,0);
  for(let i=0;i<8;i++){const x=i%2?930+rnd(i)*120:60-rnd(i)*80;cloud(x+Math.sin(t*.5+i)*20,cam-1700-i*480+((i%2)*150),.9+rnd(i*2)*.5,'#e9def8','#b7a8dc')}
  // speed lines
  const sp=ss(T0+.1,T0+.6,t)*(1-ss(4.9,5.6,t));if(sp>0){c.strokeStyle=`rgba(255,255,255,${.55*sp})`;c.lineCap='round';for(let i=0;i<16;i++){const y=((rnd(i)*2600+t*3600)%2600)-350;c.lineWidth=4+rnd(i*2)*6;c.beginPath();c.moveTo(rnd(i*5)*W,y);c.lineTo(rnd(i*5)*W,y+190);c.stroke()}}
+ // name title: letters pop in, then he bursts through them
+ if(t<4){c.font='900 210px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  const ws=[...NAME].map(ch=>c.measureText(ch).width+34),tw=ws.reduce((a,b)=>a+b);let lx=540-tw/2;
+  [...NAME].forEach((ch,i)=>{const d=t-.35-i*.13,p=d<=0?0:1-Math.exp(-d*7)*Math.cos(d*15);
+   if(p>.01){c.save();const h=Math.max(0,t-3.22),o=i-([...NAME].length-1)/2;c.translate(lx+ws[i]/2+o*h*620,400+Math.sin(t*4+i*.9)*9+cam-h*(900-Math.abs(o)*200)+h*h*1500);c.rotate((i%2?1:-1)*.06+o*h*3.2);c.scale(p,p);
+    c.strokeStyle=INK;c.lineWidth=40;c.strokeText(ch,0,8);c.fillStyle=['#ffd34d','#ff8f5a','#7fdc8c','#6fc3ff'][i%4];c.fillText(ch,0,0);c.restore()}lx+=ws[i]})}
  // character
  const fly=ss(T0,T0+.35,t);
  let phase=0;{ // integrate flap speed 
